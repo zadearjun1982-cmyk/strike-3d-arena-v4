@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>3D Tactical Gun Arena</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔫</text></svg>">
+  <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js" async></script>
+
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.min.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+
+</head>
+<body>
+  <!-- Top Currency & Status Bar -->
+  <header id="top-bar">
+    <div class="brand">STRIKE <span>3D</span></div>
+    <div class="stats">
+      <div class="stat-pill">💵 <span id="cash-display">500</span></div>
+      <div class="stat-pill vip">🎟️ VIP: <span id="vip-display">1</span></div>
+      <button id="btn-sound" class="icon-btn" title="Toggle Sound">🔊</button>
+    </div>
+  </header>
+
+  <!-- 1. MAIN MENU SCREEN -->
+  <section id="screen-menu" class="screen active">
+    <div class="menu-box">
+      <h1>TACTICAL GUN ARENA</h1>
+      <p class="subtitle">4 Modes • Boss Fights • Tactical Shield</p>
+      <button id="btn-quick-play" class="btn-primary big">⚡ QUICK PLAY</button>
+      <button id="btn-play" class="btn-secondary-wide">🎯 Modes, Maps &amp; Levels</button>
+      <div class="menu-grid">
+        <button class="btn-nav" data-open="modal-store">🛒 Store</button>
+        <button class="btn-nav" data-open="modal-rewards">🎁 Rewards</button>
+        <button class="btn-nav" data-open="modal-daily">📅 Daily (7d)</button>
+        <button class="btn-nav" data-open="modal-prizes">🏆 Prizes</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. MODE & MAP SELECTION SCREEN -->
+  <section id="screen-select" class="screen">
+    <div class="panel">
+      <button class="btn-back" data-screen="screen-menu">← Back</button>
+      <h2>1. Select Game Mode</h2>
+      <div class="card-grid" id="mode-list">
+        <div class="select-card active" data-mode="alone">
+          <h3>👤 Alone Mode</h3>
+          <p>Solo survival vs all bots</p>
+        </div>
+        <div class="select-card" data-mode="team">
+          <h3>👥 Team Mode</h3>
+          <p>Blue Squad vs Red Squad</p>
+        </div>
+        <div class="select-card boss-card" data-mode="boss">
+          <h3>👹 Boss Fight</h3>
+          <p>Requires 1 🎟️ VIP Ticket</p>
+        </div>
+        <div class="select-card" data-mode="knife">
+          <h3>🗡️ Knife Only</h3>
+          <p>Close-range melee combat</p>
+        </div>
+      </div>
+
+      <h2>2. Select Place / Arena</h2>
+            <div class="card-grid three" id="map-list">
+        <div class="select-card active" data-map="docks">
+          <h4>🚢 Cyber Docks</h4>
+        </div>
+        <div class="select-card" data-map="desert">
+          <h4>🏜️ Desert Outpost</h4>
+        </div>
+        <div class="select-card" data-map="neon">
+          <h4>🌃 Neon Arena</h4>
+        </div>
+      </div>
+
+      <button id="btn-select-next" class="btn-primary big">NEXT: SELECT LEVEL ➔</button>
+    </div>
+  </section>
+
+  <!-- 2.5 LEVEL SELECTION SCREEN -->
+  <section id="screen-levels" class="screen">
+    <div class="panel">
+      <button class="btn-back" data-screen="screen-select">← Back</button>
+      <h2 id="level-mode-title">Select Level</h2>
+      <div class="level-grid" id="level-grid"></div>
+    </div>
+  </section>
+
+
+  <!-- 3. IN-GAME HUD -->
+  <section id="screen-hud" class="screen hud-layer">
+    <div id="crosshair">+</div>
+    <div id="hit-marker" class="hidden">×</div>
+    <div id="hit-dir-indicator" class="hit-dir-indicator hidden"></div>
+    <div id="damage-popups"></div>
+    <div id="shield-overlay" class="hidden"></div>
+    <div id="damage-flash"></div>
+    <canvas id="mini-radar" width="116" height="116"></canvas>
+    <div id="powerup-bar" class="powerup-bar"></div>
+
+    <!-- Click to play hint with full Controls Guide -->
+    <div id="click-to-play" class="click-to-play-overlay" style="display: none;">
+      <div class="ctp-card">
+        <div class="ctp-title">🎮 CLICK ANYWHERE TO FIGHT</div>
+        <div class="ctp-sub">Quick Controls Guide</div>
+        <div class="ctp-grid">
+          <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move &bull; <kbd>Shift</kbd> Sprint</div>
+          <div><kbd>LMB</kbd> Hold to Shoot / Slash</div>
+          <div><kbd>RMB</kbd> Aim Zoom &bull; <kbd>R</kbd> Reload</div>
+          <div><kbd>H</kbd> <strong>Heal +40 HP</strong></div>
+          <div><kbd>Q</kbd> <strong>Switch Gun / Blade</strong></div>
+          <div><kbd>1</kbd> / <kbd>2</kbd> Gun or Blade</div>
+          <div><kbd>E</kbd> Tactical Shield &bull; <kbd>G</kbd> Bomb</div>
+          <div><kbd>Space</kbd> Jump &bull; <kbd>C</kbd> Toggle Keys</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-top">
+      <div class="hud-info">Mode: <span id="hud-mode">ALONE</span></div>
+      <div class="hud-info">Kills: <span id="hud-kills">0</span> / <span id="hud-target">10</span></div>
+      <div class="hud-top-right">
+        <button id="btn-hud-keys" class="hud-keys-btn" title="Show/Hide Controls [C]">⌨️ Keys <kbd>C</kbd></button>
+        <button id="btn-quit-match" class="btn-small danger">✖ Exit</button>
+      </div>
+    </div>
+
+    <!-- Toggleable Controls Cheat-Sheet -->
+    <div id="hud-keys-card" class="hud-keys-card hidden">
+      <div class="keys-card-title">⌨️ Combat Controls (<kbd>C</kbd> to hide)</div>
+      <div class="keys-card-list">
+        <span><kbd>WASD</kbd> Move</span>
+        <span><kbd>Shift</kbd> Sprint</span>
+        <span><kbd>Space</kbd> Jump</span>
+        <span><kbd>LMB</kbd> Hold Shoot</span>
+        <span><kbd>RMB</kbd> Aim Zoom</span>
+        <span><kbd>R</kbd> Reload</span>
+        <span><kbd>H</kbd> Heal +40 HP</span>
+        <span><kbd>Q</kbd> Switch Gun/Blade</span>
+        <span><kbd>1</kbd>/<kbd>2</kbd> Gun/Blade</span>
+        <span><kbd>E</kbd> Shield</span>
+        <span><kbd>G</kbd> Frag Bomb</span>
+      </div>
+    </div>
+
+        <div id="boss-bar-wrap" class="hidden">
+      <div class="boss-label" id="boss-name-label">👹 TITAN BOSS</div>
+      <div class="bar-bg"><div id="boss-hp-fill" class="bar-fill red"></div></div>
+    </div>
+
+    <div id="smart-prompt" class="smart-prompt hidden"></div>
+
+    <div class="hud-bottom">
+      <div class="hud-left-col">
+        <div class="hud-actions">
+          <button id="btn-hud-heal" class="hud-action-btn heal" title="Restore +40 HP [H]">❤️ Heal +40 <kbd>H</kbd> (<span id="hud-medkits">3</span>)</button>
+          <button id="btn-hud-next-gun" class="hud-action-btn gun-swap" title="Switch Unlocked Weapon [Q]">🔄 Next Gun <kbd>Q</kbd></button>
+          <button id="btn-hud-slot" class="hud-action-btn slot-swap" title="Toggle Gun / Blade [1/2]">🗡️ Blade <kbd>2</kbd></button>
+          <button id="btn-hud-shield" class="hud-action-btn shield-btn" title="Deploy Shield [E]">🛡️ Shield <kbd>E</kbd> (<span id="hud-shields">3</span>)</button>
+          <button id="btn-hud-bomb" class="hud-action-btn bomb-btn" title="Throw Bomb [G]">💣 Bomb <kbd>G</kbd> (<span id="hud-bombs">3</span>)</button>
+        </div>
+        <div class="bars">
+          <div class="bar-row">❤️ <div class="bar-bg"><div id="hp-fill" class="bar-fill green"></div></div><span id="hud-hp-text" class="hp-num">100/100</span></div>
+          <div class="bar-row">🛡️ <div class="bar-bg"><div id="shield-fill" class="bar-fill blue"></div></div></div>
+        </div>
+      </div>
+      <div class="weapon-box">
+        <div id="hud-weapon-name">ASSAULT RIFLE</div>
+        <div id="hud-ammo">30 / ∞</div>
+        <div class="controls-hint"><kbd>LMB</kbd> Hold Shoot &bull; <kbd>RMB</kbd> Zoom &bull; <kbd>R</kbd> Reload &bull; <kbd>C</kbd> Keys</div>
+      </div>
+    </div>
+
+    <!-- Mobile Touch Controls (auto-shown on touch devices) -->
+    <div id="touch-controls" class="touch-controls hidden">
+      <div id="touch-look-zone" class="touch-look-zone" aria-label="Touch drag to look"></div>
+      <div id="touch-move-zone" class="touch-move-zone" aria-label="Move joystick">
+        <div class="joystick-base">
+          <div id="joystick-knob" class="joystick-knob"></div>
+        </div>
+      </div>
+      <div class="touch-actions">
+        <button id="btn-touch-aim" class="touch-btn aim" title="Aim Zoom">🎯</button>
+        <button id="btn-touch-reload" class="touch-btn reload" title="Reload">🔄</button>
+        <button id="btn-touch-jump" class="touch-btn jump" title="Jump">⬆️</button>
+        <button id="btn-touch-fire" class="touch-btn fire" title="Shoot / Slash">🔥</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. MATCH OVER / REWARD SCREEN -->
+  <section id="screen-gameover" class="screen">
+    <div class="panel center">
+      <h2 id="gameover-title">VICTORY!</h2>
+      <p>Kills: <strong id="end-kills">0</strong></p>
+      <p class="reward-text">Cash Earned: 💵 <strong id="end-cash">0</strong></p>
+      <p id="end-level-info" class="reward-text"></p>
+      <button id="btn-2x-ad" class="btn-ad">📺 Watch Ad for 2X Cash</button>
+      <button id="btn-next-level" class="btn-primary big" style="display:none;">▶ NEXT LEVEL</button>
+      <button id="btn-retry-level" class="btn-primary big" style="display:none;">🔄 RETRY LEVEL</button>
+      <button id="btn-home" class="btn-secondary-wide">🏠 Back to Menu</button>
+    </div>
+  </section>
+
+  <!-- MODALS (Store, Rewards, Daily, Prizes, VIP Ticket Alert) -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <!-- Store Modal -->
+    <div id="modal-store" class="modal modal-wide hidden">
+      <div class="modal-header">
+        <h3>🛒 Tactical Armory &amp; Store</h3>
+        <button class="close-modal">✖</button>
+      </div>
+      <div id="store-tabs" class="store-tabs">
+        <button class="store-tab active" data-cat="all">All</button>
+        <button class="store-tab" data-cat="hero">Soldiers</button>
+        <button class="store-tab" data-cat="gun">Guns</button>
+        <button class="store-tab" data-cat="knife">Blades</button>
+        <button class="store-tab" data-cat="gear">Gear</button>
+      </div>
+      <div id="store-items" class="store-grid"></div>
+    </div>
+
+    <!-- Rewards Modal (Spin Wheel & Surprise Box) -->
+    <div id="modal-rewards" class="modal hidden">
+      <div class="modal-header"><h3>🎁 Reward Center</h3><button class="close-modal">✖</button></div>
+      <div class="reward-split">
+        <div class="reward-card">
+          <h4>🎡 Daily Spin Wheel</h4>
+          <div id="wheel-visual" class="wheel-circle">SPIN</div>
+          <p id="spin-result">Win Cash, Shield, or VIP Ticket!</p>
+          <button id="btn-spin" class="btn-primary">Spin Free</button>
+        </div>
+        <div class="reward-card">
+          <h4>📦 Surprise Box</h4>
+          <div class="box-icon">🎁</div>
+          <p id="box-result">Contains VIP Tickets, Cash & Gear</p>
+          <button id="btn-box-cash" class="btn-primary">Open (💵 300)</button>
+          <button id="btn-box-ad" class="btn-ad">📺 Open Free (1 Ad)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Daily 7-Day Rewards Modal -->
+    <div id="modal-daily" class="modal modal-wide hidden">
+      <div class="modal-header"><h3>📅 7-Day Login Rewards</h3><button class="close-modal">✖</button></div>
+      <p class="daily-subtitle">Log in every day to build your tactical streak and unlock the Day 7 Mega Jackpot!</p>
+      <div id="daily-grid" class="daily-grid"></div>
+    </div>
+
+    <!-- Prizes / Missions Modal -->
+    <div id="modal-prizes" class="modal modal-wide hidden">
+      <div class="modal-header"><h3>🏆 Combat Prizes</h3><button class="close-modal">✖</button></div>
+      <div id="prizes-list" class="prizes-list"></div>
+    </div>
+
+    <!-- VIP Boss Ticket Required Modal -->
+    <div id="modal-vip" class="modal hidden">
+      <div class="modal-header"><h3>🎟️ VIP Ticket Required</h3><button class="close-modal">✖</button></div>
+      <p>Boss Fight requires <strong>1 VIP Ticket</strong>.</p>
+      <div class="vip-actions">
+        <button id="btn-buy-vip" class="btn-primary">Buy Ticket (💵 500)</button>
+        <button id="btn-ad-vip" class="btn-ad">📺 Watch 1 Ad for Ticket</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="rotate-overlay" class="rotate-overlay hidden">
+    <div class="rotate-card">
+      <div class="rotate-icon">📱</div>
+      <h3>Rotate Phone to Landscape</h3>
+      <p>Turn your phone sideways for wide-screen combat &amp; full controls!</p>
+      <button id="btn-go-landscape" class="btn-primary big">🔄 Fullscreen Landscape</button>
+      <button id="btn-ignore-rotate" class="btn-link-muted">Play in Portrait anyway</button>
+    </div>
+  </div>
+
+  <div id="toast-banner" class="toast-banner hidden"></div>
+  <canvas id="game-canvas"></canvas>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

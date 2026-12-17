@@ -1,0 +1,9 @@
+{
+  "name": "Tactical Gun Arena",
+  "short_name": "Strike 3D",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#050712",
+  "theme_color": "#00e5ff"
+}

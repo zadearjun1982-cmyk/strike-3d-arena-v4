@@ -1,0 +1,4 @@
+node_modules/
+*.opt.glb
+.DS_Store
+Thumbs.db
